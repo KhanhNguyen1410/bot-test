@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>SMC Trading Signals</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+        
+        button:active {
+            transform: scale(0.98);
+        }
+        
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            display: none;
+        }
+        
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .results {
+            margin-top: 25px;
+            display: none;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .signal-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid;
+        }
+        
+        .signal-card.long {
+            border-left-color: #28a745;
+        }
+        
+        .signal-card.short {
+            border-left-color: #dc3545;
+        }
+        
+        .signal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .signal-type {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .signal-type.long {
+            background: #28a745;
+            color: white;
+        }
+        
+        .signal-type.short {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .signal-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            font-size: 14px;
+        }
+        
+        .signal-detail {
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .signal-detail-label {
+            color: #666;
+        }
+        
+        .signal-detail-value {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .success {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: #0d47a1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 SMC Trading Signals</h1>
+        <p class="subtitle">Smart Money Concept Analysis Tool</p>
+        
+        <div class="info-box">
+            <strong>💡 Hướng dẫn:</strong><br>
+            Nhập cặp tiền tệ (ví dụ: BTCUSDT) và nhấn "Phân Tích" để tìm tín hiệu LONG/SHORT
+        </div>
+        
+        <form id="analysisForm">
+            <div class="form-group">
+                <label for="symbol">Cặp tiền tệ:</label>
+                <input type="text" id="symbol" name="symbol" value="BTCUSDT" placeholder="BTCUSDT" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="interval">Khung thời gian:</label>
+                <select id="interval" name="interval">
+                    <option value="1h" selected>1 giờ (1h)</option>
+                    <option value="4h">4 giờ (4h)</option>
+                    <option value="1d">1 ngày (1d)</option>
+                </select>
+            </div>
+            
+            <button type="submit" id="analyzeBtn">🔍 Phân Tích Tín Hiệu</button>
+        </form>
+        
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p style="margin-top: 15px; color: #666;">Đang phân tích...</p>
+        </div>
+        
+        <div class="error" id="error"></div>
+        <div class="success" id="success"></div>
+        
+        <div class="results" id="results">
+            <div class="stats" id="stats"></div>
+            <div id="signalsContainer"></div>
+        </div>
+    </div>
+    
+    <script>
+        const form = document.getElementById('analysisForm');
+        const loading = document.getElementById('loading');
+        const results = document.getElementById('results');
+        const error = document.getElementById('error');
+        const success = document.getElementById('success');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        
+        // Lấy URL base (tự động phát hiện)
+        const getBaseUrl = () => {
+            if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+                // Nếu chạy local, thử kết nối với IP của máy tính
+                return `http://${window.location.hostname}:5000`;
+            }
+            return window.location.origin;
+        };
+        
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // Reset UI
+            results.style.display = 'none';
+            error.style.display = 'none';
+            success.style.display = 'none';
+            loading.style.display = 'block';
+            analyzeBtn.disabled = true;
+            
+            const symbol = document.getElementById('symbol').value.toUpperCase();
+            const interval = document.getElementById('interval').value;
+            
+            try {
+                const response = await fetch(`${getBaseUrl()}/api/analyze`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        symbol: symbol,
+                        interval: interval,
+                        limit: 500
+                    })
+                });
+                
+                const data = await response.json();
+                
+                loading.style.display = 'none';
+                analyzeBtn.disabled = false;
+                
+                if (data.success) {
+                    displayResults(data);
+                    success.textContent = `✓ Đã phân tích ${data.candles_count} nến cho ${data.symbol}`;
+                    success.style.display = 'block';
+                } else {
+                    error.textContent = data.error || 'Có lỗi xảy ra';
+                    error.style.display = 'block';
+                }
+            } catch (err) {
+                loading.style.display = 'none';
+                analyzeBtn.disabled = false;
+                error.textContent = `Lỗi kết nối: ${err.message}. Vui lòng kiểm tra server có đang chạy không.`;
+                error.style.display = 'block';
+            }
+        });
+        
+        function displayResults(data) {
+            // Hiển thị thống kê
+            const stats = document.getElementById('stats');
+            stats.innerHTML = `
+                <div class="stat-item">
+                    <div class="stat-value">${data.statistics.total}</div>
+                    <div class="stat-label">Tổng tín hiệu</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" style="color: #28a745;">${data.statistics.long}</div>
+                    <div class="stat-label">LONG</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" style="color: #dc3545;">${data.statistics.short}</div>
+                    <div class="stat-label">SHORT</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">$${data.current_price}</div>
+                    <div class="stat-label">Giá hiện tại</div>
+                </div>
+            `;
+            
+            // Hiển thị tín hiệu
+            const container = document.getElementById('signalsContainer');
+            if (data.signals.length === 0) {
+                container.innerHTML = '<div class="info-box">Không tìm thấy tín hiệu nào phù hợp với điều kiện SMC</div>';
+            } else {
+                container.innerHTML = data.signals.map(signal => `
+                    <div class="signal-card ${signal.type.toLowerCase()}">
+                        <div class="signal-header">
+                            <span class="signal-type ${signal.type.toLowerCase()}">${signal.type}</span>
+                            <span style="font-size: 12px; color: #666;">Nến #${signal.candle_index}</span>
+                        </div>
+                        <div class="signal-details">
+                            <div class="signal-detail">
+                                <span class="signal-detail-label">Entry:</span>
+                                <span class="signal-detail-value">$${signal.entry_price}</span>
+                            </div>
+                            <div class="signal-detail">
+                                <span class="signal-detail-label">Stop Loss:</span>
+                                <span class="signal-detail-value">$${signal.stop_loss}</span>
+                            </div>
+                            <div class="signal-detail">
+                                <span class="signal-detail-label">Take Profit:</span>
+                                <span class="signal-detail-value">$${signal.take_profit}</span>
+                            </div>
+                            <div class="signal-detail">
+                                <span class="signal-detail-label">R:R Ratio:</span>
+                                <span class="signal-detail-value">${signal.risk_reward_ratio}</span>
+                            </div>
+                            ${signal.fvg_low ? `
+                            <div class="signal-detail">
+                                <span class="signal-detail-label">FVG:</span>
+                                <span class="signal-detail-value">$${signal.fvg_low} - $${signal.fvg_high}</span>
+                            </div>
+                            ` : ''}
+                            ${signal.liquidity_sweep_level ? `
+                            <div class="signal-detail">
+                                <span class="signal-detail-label">Liquidity:</span>
+                                <span class="signal-detail-value">$${signal.liquidity_sweep_level}</span>
+                            </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            results.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
